@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/Frontend/" />
+  <Folder Name="/GateWay/">
+    <Project Path="ApiGateWay/ApiGateWay.csproj" Id="66d12198-f232-4ac3-ab7e-27ac2024524b" />
+  </Folder>
+  <Folder Name="/services/">
+    <Project Path="AuthServices/AuthServices.csproj" Id="4952ec49-1d53-49c8-893e-84d0271e77f4" />
+    <Project Path="CodeExecutionService/CodeExecutionService.csproj" Id="d64f6e73-e826-4ef7-9ff8-0efbe55eab3b" />
+    <Project Path="ContestService/ContestService.csproj" Id="f5522658-81b6-48f5-8025-cdacfde2ff07" />
+    <Project Path="NotificationService/NotificationService.csproj" Id="5d93c82f-4ee1-45b4-a627-e74fc014e6ab" />
+    <Project Path="PlagiarismService/PlagiarismService.csproj" Id="8f684745-dd6b-4cae-9c5e-e396fabd68b6" />
+    <Project Path="ProblemService/ProblemService.csproj" Id="15389aeb-3382-4b51-ac78-1420601a70a6" />
+    <Project Path="UserService/UserService.csproj" Id="4a423687-b25f-4142-90f2-75a526531bd7" />
+  </Folder>
+  <Folder Name="/Shared/">
+    <Project Path="Contracts/Contracts.csproj" Id="dc2a21df-5eff-44b6-af4b-0821a7deca20" />
+    <Project Path="Infrastructure/Infrastructure.csproj" Id="9a1b9848-3f2a-4cf7-9267-1d61704d0c4e" />
+  </Folder>
+</Solution>

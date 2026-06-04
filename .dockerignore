@@ -1,0 +1,11 @@
+**/bin
+**/obj
+**/.vs
+**/logs
+**/*.user
+**/node_modules
+**/dist
+**/.git
+frontend
+sandbox-images
+.vs

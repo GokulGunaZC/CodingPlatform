@@ -1,0 +1,117 @@
+CODING PLATFORM — MICROSERVICES EXECUTION PLAN
+================================================
+
+A concrete, ordered, task-level checklist for building the platform as 7
+microservices behind an Ocelot API Gateway, each with its own SQL Server
+database (where applicable), RabbitMQ for async events, Docker-in-Docker
+sandboxes for code execution, and a React + Vite frontend.
+
+------------------------------------------------------------
+DECISIONS LOCKED
+------------------------------------------------------------
+- Frontend:   React + Vite + TS + Tailwind + shadcn/ui + Monaco
+              + TanStack Query + Zustand + @microsoft/signalr
+- Backend:    ASP.NET Core 8 Web API per service; JudgeWorker is a
+              .NET Worker Service.
+- Messaging:  RabbitMQ.Client (raw) — no MassTransit.
+- Gateway:    Ocelot.
+- Database:   SQL Server, one DB per stateful service
+              (auth_db, problem_db, submission_db, leaderboard_db).
+- Style:      task-level checklist (no copy-paste commands).
+- Workspace:  clean slate.
+
+------------------------------------------------------------
+FINAL REPO LAYOUT
+------------------------------------------------------------
+CodingPlatform/
+  CodingPlatform.Microservices.sln
+  docker-compose.yml
+  MICROSERVICES_PLAN.txt
+  services/
+    ApiGateway/             (Ocelot, port 5000)
+    AuthService/            (port 5001, db: auth_db)
+    ProblemService/         (port 5002, db: problem_db)
+    SubmissionService/      (port 5003, db: submission_db)
+    LeaderboardService/     (port 5004, db: leaderboard_db)
+    NotificationService/    (port 5005, SignalR, no DB)
+    JudgeWorker/            (port 5006 health, no DB)
+    Shared.Contracts/       (event DTOs only — no business logic)
+  frontend/                 (port 3000)
+  sandbox-images/
+    python/  node/  java/  cpp/  csharp/
+
+------------------------------------------------------------
+SERVICE MAP
+------------------------------------------------------------
+Service             Port    DB              Owns
+-------             ----    ---             ----
+ApiGateway          5000    -               Routing, JWT, rate limit, CORS
+AuthService         5001    auth_db         Users, register/login/refresh, JWT
+ProblemService      5002    problem_db      Problems, test cases
+SubmissionService   5003    submission_db   Submissions, per-test results
+LeaderboardService  5004    leaderboard_db  Aggregated scores, rankings
+NotificationService 5005    -               SignalR hub, event fan-out
+JudgeWorker         5006    -               Sandbox runner
+
+------------------------------------------------------------
+EVENT CONTRACTS  (Shared.Contracts)
+------------------------------------------------------------
+Topic / routing key      Producer            Consumer(s)
+-------------------      --------            -----------
+user.created             AuthService         LeaderboardService
+submission.queued        SubmissionService   JudgeWorker
+submission.completed     JudgeWorker         SubmissionService,
+                                             LeaderboardService,
+                                             NotificationService
+leaderboard.updated      LeaderboardService  NotificationService
+
+------------------------------------------------------------
+PHASES
+------------------------------------------------------------
+Phase 0  - Workspace bootstrap (folders, sln, .gitignore, README)
+Phase 1  - Shared.Contracts library (events, enums, IEventBus)
+Phase 2  - ApiGateway (Ocelot routes, JWT, CORS, rate limits)
+Phase 3  - AuthService (register/login/refresh, JWT)
+Phase 4  - ProblemService (problem + test case CRUD, internal endpoint)
+Phase 5  - SubmissionService (submit, history, per-test results)
+Phase 6  - LeaderboardService (totals, rankings, cache)
+Phase 7  - NotificationService (SignalR hub, RabbitMQ fan-out)
+Phase 8  - JudgeWorker (sandbox orchestration, scoring)
+Phase 9  - Sandbox images (python, node, java, cpp, csharp)
+Phase 10 - Docker Compose orchestration
+Phase 11 - Frontend (login, problems, editor, history, leaderboard, admin)
+Phase 12 - Security hardening (rate limit, validation, CORS, sandbox flags)
+Phase 13 - Testing & documentation
+
+------------------------------------------------------------
+BUILD ORDER (actual execution order)
+------------------------------------------------------------
+1.  Phase 0 (workspace + sln)
+2.  Phase 1 (Shared.Contracts)
+3.  Phase 10 partial (sqlserver + rabbitmq in compose)
+4.  Phase 3 (AuthService)
+5.  Phase 2 (ApiGateway, wired to AuthService)
+6.  Phase 4 (ProblemService)
+7.  Phase 5 (SubmissionService)
+8.  Phase 9 (Python sandbox) + Phase 8 (JudgeWorker, Python only)
+9.  Phase 11 partial (frontend: login + problems + submit Python)
+10. Phase 6 (LeaderboardService)
+11. Phase 7 (NotificationService) + SignalR client wiring
+12. Phase 9 remaining sandboxes (JS, Java, C++, C#)
+13. Phase 11 remaining frontend (admin, leaderboard, history, polish)
+14. Phase 10 finalize compose for all services
+15. Phase 12 (hardening)
+16. Phase 13 (tests + docs)
+
+------------------------------------------------------------
+DEFINITION OF DONE
+------------------------------------------------------------
+- `docker compose up --build` brings up all 7 services + DB +
+   RabbitMQ + frontend.
+- User can register, log in, browse problems, submit code in any
+   of 5 languages, and see live verdicts via SignalR.
+- Hidden test cases never leak through any public endpoint.
+- Admin can fully author problems from the UI.
+- Leaderboard reflects scores within seconds of an Accepted submission.
+- Sandbox passes the hostile-code smoke matrix.
+- README documents setup, architecture, and extension points.

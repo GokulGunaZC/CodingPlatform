@@ -1,0 +1,6 @@
+@ContestService_HostAddress = http://localhost:5262
+
+GET {{ContestService_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -1,0 +1,88 @@
+name: coding-platform
+
+# ----------------------------------------------------------------------
+# Skeleton compose. Fill in service blocks as you build each microservice.
+#
+# Expected services (uncomment / extend as you implement):
+#   - apigateway         (port 5000, Ocelot)
+#   - authservice        (port 5001, db: auth_db)
+#   - userservice        (port 5002, db: user_db)
+#   - contestservice     (port 5003, db: contest_db)
+#   - problemservice     (port 5004, db: problem_db)
+#   - codeexecsvc        (port 5005, db: codeexec_db, docker-in-docker)
+#   - plagiarismservice  (port 5006, db: plagiarism_db)
+#   - notificationservice(port 5007, SignalR, no DB)
+#
+# Infrastructure already wired below: SQL Server + RabbitMQ + Redis.
+# ----------------------------------------------------------------------
+
+services:
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: cp-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${SQL_SA_PASSWORD:-Your_strong_Passw0rd!}"
+      MSSQL_PID: "Developer"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+    networks: [coding-net]
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: cp-rabbitmq
+    hostname: cp-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: "${RABBITMQ_USER:-guest}"
+      RABBITMQ_DEFAULT_PASS: "${RABBITMQ_PASSWORD:-guest}"
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    networks: [coding-net]
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: cp-redis
+    ports:
+      - "6379:6379"
+    networks: [coding-net]
+    restart: unless-stopped
+
+  # -----------------------------------------------------------
+  # TODO: Add one block per microservice as you implement it.
+  # Use this template:
+  #
+  # <servicename>:
+  #   build:
+  #     context: .
+  #     dockerfile: services/<ServiceName>/Dockerfile
+  #   container_name: cp-<servicename>
+  #   ports:
+  #     - "<port>:<port>"
+  #   environment:
+  #     ASPNETCORE_ENVIRONMENT: Development
+  #     ASPNETCORE_URLS: http://+:<port>
+  #     ConnectionStrings__<DbName>: "Server=sqlserver,1433;Database=<db_name>;User Id=sa;Password=${SQL_SA_PASSWORD};TrustServerCertificate=True;Encrypt=False"
+  #     RabbitMq__HostName: rabbitmq
+  #   depends_on:
+  #     sqlserver: { condition: service_healthy }
+  #     rabbitmq:  { condition: service_healthy }
+  #   networks: [coding-net]
+  #   restart: unless-stopped
+  # -----------------------------------------------------------
+
+networks:
+  coding-net:
+    name: coding-net
+    driver: bridge
+
+volumes:
+  sqlserver-data:
+  rabbitmq-data:
