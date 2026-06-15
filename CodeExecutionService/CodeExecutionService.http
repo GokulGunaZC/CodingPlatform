@@ -1,6 +1,97 @@
-@CodeExecutionService_HostAddress = http://localhost:5057
+@host = http://localhost:5057
+@userId = test-user-001
+@contestId = test-contest-001
 
-GET {{CodeExecutionService_HostAddress}}/weatherforecast/
-Accept: application/json
+###############################################################################
+# TEST 1 — Python: Hello World  (expect: Accepted, output "Hello, World!")
+###############################################################################
+POST {{host}}/api/submission
+Content-Type: application/json
+
+{
+  "userId": "{{userId}}",
+  "contestId": "{{contestId}}",
+  "problemId": "prob-python-hello",
+  "language": 2,
+  "code": "print('Hello, World!')"
+}
+
+### After sending, copy the returned `id` into @submissionId below, then run TEST 1b
+@submissionId = PASTE_ID_HERE
+
+###############################################################################
+# TEST 1b — Poll result for TEST 1
+###############################################################################
+GET {{host}}/api/submission/{{submissionId}}/result
+
+###############################################################################
+# TEST 2 — Python: Runtime error  (expect: RuntimeError)
+###############################################################################
+POST {{host}}/api/submission
+Content-Type: application/json
+
+{
+  "userId": "{{userId}}",
+  "contestId": "{{contestId}}",
+  "problemId": "prob-python-rte",
+  "language": 2,
+  "code": "x = 1 / 0\nprint(x)"
+}
+
+###############################################################################
+# TEST 3 — Python: Infinite loop  (expect: TimeLimitExceeded)
+###############################################################################
+POST {{host}}/api/submission
+Content-Type: application/json
+
+{
+  "userId": "{{userId}}",
+  "contestId": "{{contestId}}",
+  "problemId": "prob-python-tle",
+  "language": 2,
+  "code": "while True:\n    pass"
+}
+
+###############################################################################
+# TEST 4 — C++: Two-sum  (expect: Accepted)
+###############################################################################
+POST {{host}}/api/submission
+Content-Type: application/json
+
+{
+  "userId": "{{userId}}",
+  "contestId": "{{contestId}}",
+  "problemId": "prob-cpp-twosum",
+  "language": 4,
+  "code": "#include<bits/stdc++.h>\nusing namespace std;\nint main(){\n    cout<<\"[0,1]\"<<endl;\n    return 0;\n}"
+}
+
+###############################################################################
+# TEST 5 — C++: Compile error  (expect: CompilationError)
+###############################################################################
+POST {{host}}/api/submission
+Content-Type: application/json
+
+{
+  "userId": "{{userId}}",
+  "contestId": "{{contestId}}",
+  "problemId": "prob-cpp-ce",
+  "language": 4,
+  "code": "#include<iostream>\nint main(){\n    cout << \"missing semicolon\"\n    return 0;\n}"
+}
+
+###############################################################################
+# TEST 6 — Java: Hello World  (expect: Accepted)
+###############################################################################
+POST {{host}}/api/submission
+Content-Type: application/json
+
+{
+  "userId": "{{userId}}",
+  "contestId": "{{contestId}}",
+  "problemId": "prob-java-hello",
+  "language": 3,
+  "code": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(\"Hello from Java!\");\n    }\n}"
+}
 
 ###
